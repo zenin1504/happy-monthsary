@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Happy monthsary, my love</title>
-<meta name="claude:search" content="A romantic monthsary gift page. The viewer taps a cute cat, enters a date passcode on a heart keypad, then opens flowers with a photo grid, a love letter, and a song. Pink and deep red, script lettering, like a digital greeting card or anniversary surprise site.">
+<meta name="claude:search" content="A romantic monthsary gift page. The viewer taps a cute cat, enters a date passcode on a heart keypad, then opens a growing bouquet with notes, a love letter, and a song. Pink and deep red, script lettering, like a digital greeting card or anniversary surprise site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
@@ -50,9 +50,6 @@ button:focus-visible{outline:3px solid var(--pink);outline-offset:4px;border-rad
 .menu svg{width:100%;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
 .menu b{font-weight:400;font-size:15px}
 /* bouquet */
-#s-flowers{overflow-y:auto;padding-bottom:16px;scrollbar-width:none}
-#s-flowers>*{flex:none}
-.mem{margin-top:24px}
 #bouquet{width:min(84vw,340px);height:auto;max-height:52vh;overflow:visible}
 #bouquet .stem{fill:none;stroke:#5e9e4f;stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:grow 1.2s ease-out forwards}
 #bouquet .leaf{fill:#78b866;transform-box:fill-box;transform-origin:left center;scale:0;animation:bloom .6s ease-out forwards}
@@ -65,13 +62,6 @@ button:focus-visible{outline:3px solid var(--pink);outline-offset:4px;border-rad
 @keyframes bloom{to{scale:1}}
 @keyframes sway{30%{rotate:-8deg}70%{rotate:6deg}}
 .fnote{min-height:3.2em;max-width:420px;margin:0;font-style:italic;font-size:16px;transition:opacity .3s}
-/* photos */
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,3vw,22px);width:min(92vw,520px)}
-.ph{position:relative;aspect-ratio:3/4;background:#fff;padding:6px 6px 18px;border-radius:4px;box-shadow:0 6px 16px rgba(0,0,0,.3);animation:pop .5s backwards}
-.ph:nth-child(odd){rotate:-2deg}.ph:nth-child(even){rotate:2deg}
-.ph img,.ph svg{width:100%;height:100%;object-fit:cover;display:block;border-radius:2px}
-.ph i{position:absolute;right:-10px;top:-10px;font-style:normal;font-size:22px}
-@keyframes pop{from{opacity:0;transform:scale(.6)}}
 /* letter */
 .letter{background:rgba(255,245,246,.1);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:20px 22px;max-width:620px;max-height:62vh;overflow-y:auto;text-align:left;font-size:16px}
 .letter p{margin:0 0 1em}
@@ -104,20 +94,12 @@ main{z-index:1}
 .env.open .seal{opacity:0}
 .letter{animation:up .7s backwards}
 @keyframes up{from{opacity:0;transform:translateY(30px)}}
-/* lightbox */
-.ph{cursor:zoom-in}
-#lb{position:fixed;inset:0;z-index:5;background:rgba(40,8,14,.85);display:none;place-items:center;padding:20px}
-#lb.on{display:grid}
-#lb figure{margin:0;background:#fff;padding:10px 10px 0;border-radius:6px;max-width:min(90vw,480px);color:#5a1a24;text-align:center;animation:pop .3s}
-#lb img,#lb svg{display:block;width:100%;max-height:70vh;object-fit:contain}
-#lb figcaption{font:400 26px/1.6 "Great Vibes",cursive}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#bouquet .stem{stroke-dashoffset:0}#bouquet .leaf,#bouquet .head{scale:1}}
 </style>
 </head>
 <body>
 <div id="bg"></div>
 <div id="fx" aria-hidden="true"></div>
-<div id="lb" role="dialog" aria-label="Photo"><figure><div id="lbimg"></div><figcaption id="lbcap"></figcaption></figure></div>
 <main>
 
 <section id="s-cover" class="on">
@@ -191,9 +173,6 @@ main{z-index:1}
   <p class="sub" id="ldr"></p>
   <svg id="bouquet" viewBox="0 0 300 330" role="group" aria-label="A bouquet of flowers. Tap a flower."></svg>
   <p class="fnote" id="fnote" role="status">Tap a flower</p>
-  <span class="hint">Scroll down for our memories &darr;</span>
-  <h2 class="mem">Our memories</h2>
-  <div class="grid" id="grid"></div>
   <button class="back" data-go="s-menu" aria-label="Back">&larr;</button>
 </section>
 
@@ -222,8 +201,6 @@ main{z-index:1}
 // ===== Personalise here =====
 const CODE = "1024";               // your monthsary date, as typed on the keypad
 const BACKGROUND = "";             // e.g. "photos/us.jpg"; empty = plain gradient
-const PHOTOS = [];                 // up to 9, e.g. ["photos/1.jpg", "photos/2.jpg"]; empty slots show placeholders
-const CAPTIONS = ["Our first date", "That rainy day", "Late-night food trip", "Beach day", "Your birthday", "Movie night", "Random Sunday", "Road trip", "Us, always"];
 const LDR_LINE = "I can't hand you flowers yet, so I grew you some.";
 const REASONS = [                  // one note per flower, shown when tapped
   "You make the distance feel smaller every day.",
@@ -279,7 +256,6 @@ function drawBouquet() {
   const wrap = `<path d="M92 248 L208 248 L178 326 L122 326Z" fill="#f3d6d0"/><path d="M92 248 L150 326 M208 248 L150 326" stroke="#e2b7ae" stroke-width="2"/><path d="M150 262 q-26 -18 -30 2 q4 16 30 -2 q26 -18 30 2 q-4 16 -30 -2Z" fill="var(--heart)"/><path d="M146 264 l-12 30 M154 264 l12 30" stroke="var(--heart)" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="263" r="6" fill="#a81d30"/>`;
   $("bouquet").innerHTML = stems + heads + wrap;
   $("fnote").textContent = "Tap a flower";
-  $("s-flowers").scrollTop = 0;
 }
 const pick = e => {
   const f = e.target.closest?.(".fl"); if (!f) return;
@@ -317,18 +293,6 @@ addEventListener("keydown", e => {
   else if (e.key === "Enter") tryCode();
 });
 
-// photos: polaroid placeholders (sky + hills) until PHOTOS is filled
-const deco = ["🌸","⭐","🌼","🌙","🌷","✨","🌸","⭐","🌼"];
-const ph = `<svg viewBox="0 0 60 80" preserveAspectRatio="xMidYMid slice"><rect width="60" height="80" fill="#9fd3f5"/><ellipse cx="18" cy="22" rx="10" ry="5" fill="#fff"/><ellipse cx="40" cy="30" rx="8" ry="4" fill="#fff"/><path d="M0 58 Q20 44 36 56 T60 52 V80 H0Z" fill="#7cc36b"/><path d="M0 66 Q26 56 60 66 V80 H0Z" fill="#5aa94e"/></svg>`;
-const pic = i => PHOTOS[i] ? `<img src="${PHOTOS[i]}" alt="${CAPTIONS[i] || "Photo " + (i + 1)}">` : ph;
-$("grid").innerHTML = deco.map((d, i) => `<button class="ph" data-i="${i}" style="animation-delay:${i * 70}ms" aria-label="${CAPTIONS[i] || "Photo " + (i + 1)}">${pic(i)}<i aria-hidden="true">${d}</i></button>`).join("");
-$("grid").onclick = e => {
-  const b = e.target.closest(".ph"); if (!b) return;
-  $("lbimg").innerHTML = pic(+b.dataset.i); $("lbcap").textContent = CAPTIONS[b.dataset.i] || "";
-  $("lb").classList.add("on");
-};
-$("lb").onclick = () => $("lb").classList.remove("on");
-addEventListener("keydown", e => e.key === "Escape" && $("lb").classList.remove("on"));
 
 // together counter: whole months + leftover days since START_DATE
 if (START_DATE) {
