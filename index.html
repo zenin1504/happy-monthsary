@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy monthsary, my love</title>
+<meta name="claude:search" content="A romantic monthsary gift page. The viewer taps a cute cat, enters a date passcode on a heart keypad, then opens flowers with a photo grid, a love letter, and a song. Pink and deep red, script lettering, like a digital greeting card or anniversary surprise site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--wine:#6e1d27;--rose:#f7a8b8;--pink:#ffd3dc;--heart:#d7263d;--ink:#fff5f6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.6 Lora,Georgia,serif;overflow:hidden;background:var(--wine)}
+#bg{position:fixed;inset:0;background:radial-gradient(circle at 30% 30%,#a8454f,transparent 55%),radial-gradient(circle at 75% 70%,#8a2c36,transparent 60%),var(--wine);background-size:cover;background-position:center}
+#bg.photo{filter:blur(3px) brightness(.55) saturate(1.1);transform:scale(1.05)}
+#bg::after{content:"";position:absolute;inset:0;background:rgba(110,29,39,.45)}
+main{position:relative;height:100%;display:grid;place-items:center;padding:24px 16px}
+section{grid-area:1/1;width:min(100%,760px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .6s,transform .6s,visibility 0s .6s;max-height:100%}
+section.on{opacity:1;visibility:visible;transform:none;transition:opacity .6s,transform .6s}
+h1,h2{font:400 clamp(40px,8vw,64px)/1.05 "Great Vibes",cursive;margin:0;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+h2{font-size:clamp(34px,6.5vw,52px)}
+.sub{margin:0;font-size:15px;opacity:.9}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:4px;border-radius:12px}
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+#cat svg{width:min(56vw,230px);height:auto}
+.hint{font-size:14px;opacity:.85}
+/* keypad */
+.pad{background:var(--pink);border-radius:22px;padding:18px;width:min(86vw,300px);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.disp{display:flex;align-items:center;background:var(--heart);border-radius:999px;height:46px;padding:0 6px 0 18px;margin-bottom:14px;color:#fff;font:600 20px/1 Lora,serif;letter-spacing:.2em}
+.disp span{flex:1;text-align:left}
+.disp button{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--heart);font-weight:700}
+.pad.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;justify-items:center}
+.keys button{width:56px;height:52px;position:relative;color:#fff;font:600 18px/1 Lora,serif;transition:transform .1s}
+.keys button:active{transform:scale(.88)}
+.keys button::before{content:"";position:absolute;inset:0;background:var(--heart);clip-path:path("M28 50 C6 34 0 24 0 15 A14 14 0 0 1 28 9 A14 14 0 0 1 56 15 C56 24 50 34 28 50Z");z-index:-1}
+.keys button{z-index:0}
+.keys .z{grid-column:2}
+.keys .del{font-size:14px;color:var(--heart)}
+.keys .del::before{display:none}
+.msg{min-height:1.4em;font-size:14px;color:#ffe0e6}
+/* menu */
+.menu{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px,5vw,48px);margin-top:12px}
+.menu button{display:flex;flex-direction:column;align-items:center;gap:6px;width:clamp(96px,26vw,160px);transition:transform .2s}
+.menu button:hover{transform:translateY(-6px) rotate(-2deg)}
+.menu svg{width:100%;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.menu b{font-weight:400;font-size:15px}
+/* photos */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,3vw,22px);width:min(92vw,520px)}
+.ph{position:relative;aspect-ratio:3/4;background:#fff;padding:6px 6px 18px;border-radius:4px;box-shadow:0 6px 16px rgba(0,0,0,.3);animation:pop .5s backwards}
+.ph:nth-child(odd){rotate:-2deg}.ph:nth-child(even){rotate:2deg}
+.ph img,.ph svg{width:100%;height:100%;object-fit:cover;display:block;border-radius:2px}
+.ph i{position:absolute;right:-10px;top:-10px;font-style:normal;font-size:22px}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+/* letter */
+.letter{background:rgba(255,245,246,.1);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:20px 22px;max-width:620px;max-height:62vh;overflow-y:auto;text-align:left;font-size:16px}
+.letter p{margin:0 0 1em}
+/* song */
+.player{display:flex;align-items:center;justify-content:center;width:min(94vw,600px)}
+.vinyl{flex:none;width:clamp(110px,28vw,190px);aspect-ratio:1;border-radius:50%;margin-right:clamp(-60px,-9vw,-30px);background:repeating-radial-gradient(#111 0 2px,#222 2px 4px);display:grid;place-items:center;animation:spin 4s linear infinite;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.vinyl::after{content:"";width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff 0 8%,var(--heart) 9%)}
+@keyframes spin{to{rotate:360deg}}
+.yt{position:relative;z-index:1;flex:1;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.yt iframe{width:100%;height:100%;border:0;display:block}
+.song a{color:var(--pink);font-size:14px}
+.back{margin-top:6px;width:44px;height:44px;border-radius:50%;background:var(--rose);color:var(--wine);font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.note{font-size:13px;opacity:.7}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<main>
+
+<section id="s-cover" class="on">
+  <h1>Happy Monthsary, My love!</h1>
+  <p class="sub">Another month down, a lifetime to go</p>
+  <button id="cat" class="bob" aria-label="Tap here to open">
+    <svg viewBox="0 0 220 200" aria-hidden="true">
+      <circle cx="60" cy="50" r="22" fill="#f6a5c0"/><circle cx="165" cy="45" r="26" fill="#f7b8cf"/><circle cx="185" cy="90" r="14" fill="#a7c4f5"/><circle cx="35" cy="95" r="13" fill="#c9b3f2"/>
+      <path d="M150 20l6 12 13 2-10 9 3 13-12-7-12 7 3-13-10-9 13-2z" fill="#ff8fab"/>
+      <path d="M60 80 L70 40 L95 68 Q110 64 125 68 L150 40 L160 80 Q175 110 160 140 Q110 175 60 140 Q45 110 60 80Z" fill="#fff" stroke="#3a2a2a" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M72 58l6-8 6 12z M148 58l-6-8-6 12z" fill="#ffb3c6"/>
+      <path d="M85 102 q8 -8 16 0 M120 102 q8 -8 16 0" stroke="#3a2a2a" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="80" cy="118" rx="11" ry="7" fill="#ffb3c6"/><ellipse cx="140" cy="118" rx="11" ry="7" fill="#ffb3c6"/>
+      <path d="M103 114 q7 8 14 0" stroke="#3a2a2a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M100 170 l10 -12 10 12 -10 10z" fill="#ff6b8b"/>
+    </svg>
+  </button>
+  <span class="hint">Tap here</span>
+</section>
+
+<section id="s-code">
+  <h1>Happy Monthsary, My love!</h1>
+  <p class="sub">Enter our monthsary date</p>
+  <div class="pad" id="pad">
+    <div class="disp"><span id="digits"></span><button id="go" aria-label="Unlock">&gt;</button></div>
+    <div class="keys" id="keys"></div>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+</section>
+
+<section id="s-menu">
+  <h1>Happy Monthsary, My love!</h1>
+  <p class="sub">Another month down, a lifetime to go</p>
+  <div class="menu">
+    <button data-go="s-flowers">
+      <svg viewBox="0 0 120 130" aria-hidden="true">
+        <path d="M40 70 L60 125 L80 70Z" fill="#c9b3f2"/><path d="M48 75 L60 125 L72 75Z" fill="#b39ddb"/>
+        <g fill="#ff8fab"><circle cx="38" cy="48" r="16"/><circle cx="82" cy="48" r="16"/><circle cx="60" cy="34" r="17"/></g>
+        <g fill="#ffc2d1"><circle cx="60" cy="58" r="15"/><circle cx="26" cy="66" r="11"/><circle cx="94" cy="66" r="11"/></g>
+        <g fill="#e05780"><circle cx="38" cy="48" r="6"/><circle cx="82" cy="48" r="6"/><circle cx="60" cy="34" r="6"/></g>
+        <path d="M20 54q-8-10 4-14M100 54q8-10-4-14" stroke="#7cb26b" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </svg>
+      <b>Flowers for you</b>
+    </button>
+    <button data-go="s-letter">
+      <svg viewBox="0 0 120 130" aria-hidden="true">
+        <rect x="12" y="38" width="96" height="66" rx="6" fill="#f7e1dc" transform="rotate(-6 60 70)"/>
+        <path d="M14 46 L60 80 L106 36" fill="none" stroke="#d9b8b0" stroke-width="3" transform="rotate(-6 60 70)"/>
+        <path d="M84 96c-10-7-14-12-14-17a7 7 0 0 1 14-2 7 7 0 0 1 14 2c0 5-4 10-14 17z" fill="var(--heart)"/>
+      </svg>
+      <b>My love letter</b>
+    </button>
+    <button data-go="s-song">
+      <svg viewBox="0 0 120 130" aria-hidden="true">
+        <circle cx="34" cy="30" r="14" fill="#b07d57"/><circle cx="86" cy="30" r="14" fill="#b07d57"/><circle cx="34" cy="30" r="7" fill="#e8c4a0"/><circle cx="86" cy="30" r="7" fill="#e8c4a0"/>
+        <ellipse cx="60" cy="96" rx="34" ry="30" fill="#c49067"/>
+        <circle cx="60" cy="50" r="30" fill="#c49067"/>
+        <ellipse cx="60" cy="60" rx="13" ry="10" fill="#e8c4a0"/>
+        <circle cx="49" cy="46" r="3.5" fill="#3a2a2a"/><circle cx="71" cy="46" r="3.5" fill="#3a2a2a"/><circle cx="60" cy="56" r="4" fill="#3a2a2a"/>
+        <path d="M48 80 l12 6 12-6 -2 10 -10-4 -10 4z" fill="var(--heart)"/>
+        <ellipse cx="60" cy="102" rx="18" ry="16" fill="#e8c4a0"/>
+      </svg>
+      <b>A song for you</b>
+    </button>
+  </div>
+</section>
+
+<section id="s-flowers">
+  <div class="grid" id="grid"></div>
+  <button class="back" data-go="s-menu" aria-label="Back">&larr;</button>
+</section>
+
+<section id="s-letter">
+  <h2>My love letter</h2>
+  <div class="letter" id="letter"></div>
+  <button class="back" data-go="s-menu" aria-label="Back">&larr;</button>
+</section>
+
+<section id="s-song" class="song">
+  <h2>This song is for you, My love!</h2>
+  <div class="player">
+    <div class="vinyl" aria-hidden="true"></div>
+    <div class="yt" id="yt"></div>
+  </div>
+  <a id="ytlink" target="_blank" rel="noopener">Panaginip by nicole, open on YouTube</a>
+  <button class="back" data-go="s-menu" aria-label="Back">&larr;</button>
+</section>
+
+</main>
+
+<script>
+{
+// ===== Personalise here =====
+const CODE = "0123";               // your monthsary date, as typed on the keypad
+const BACKGROUND = "";             // e.g. "photos/us.jpg"; empty = plain gradient
+const PHOTOS = [];                 // up to 9, e.g. ["photos/1.jpg", "photos/2.jpg"]; empty slots show placeholders
+const SONG = "HoU1k2oW3W4";        // Panaginip - nicole (Official Music Video)
+const LETTER = `Sample letter. Replace it with your own words.
+
+Another month with you, and somehow it still feels new. Thank you for the little things: the late-night talks, the silly jokes only we get, and the way you make ordinary days feel like something worth remembering.
+
+I know we're not perfect, but I'd choose this, choose you, every single time. Here's to one more month, and to all the months still waiting for us.
+
+Happy monthsary, my love.`;
+// ============================
+
+const $ = id => document.getElementById(id);
+const show = id => { document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === id)); if (id === "s-song") loadSong(); };
+
+if (BACKGROUND) { $("bg").style.backgroundImage = `url("${BACKGROUND}")`; $("bg").classList.add("photo"); }
+
+$("cat").onclick = () => show("s-code");
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
+
+// keypad
+let typed = "";
+$("keys").innerHTML = [1,2,3,4,5,6,7,8,9].map(n => `<button data-k="${n}">${n}</button>`).join("") + `<button data-k="0" class="z">0</button><button data-k="del" class="del" aria-label="Delete">&#9003;</button>`;
+const draw = () => $("digits").textContent = typed.split("").join(" ");
+$("keys").onclick = e => {
+  const k = e.target.closest("button")?.dataset.k; if (!k) return;
+  typed = k === "del" ? typed.slice(0, -1) : (typed + k).slice(0, 8);
+  $("msg").textContent = ""; draw();
+};
+const tryCode = () => {
+  if (typed === CODE) { show("s-menu"); return; }
+  $("msg").textContent = "Hmm, that's not our date. Try again!";
+  $("pad").classList.remove("shake"); void $("pad").offsetWidth; $("pad").classList.add("shake");
+  typed = ""; draw();
+};
+$("go").onclick = tryCode;
+addEventListener("keydown", e => {
+  if (!$("s-code").classList.contains("on")) return;
+  if (/^\d$/.test(e.key)) { typed = (typed + e.key).slice(0, 8); draw(); }
+  else if (e.key === "Backspace") { typed = typed.slice(0, -1); draw(); }
+  else if (e.key === "Enter") tryCode();
+});
+
+// photos: polaroid placeholders (sky + hills) until PHOTOS is filled
+const deco = ["🌸","⭐","🌼","🌙","🌷","✨","🌸","⭐","🌼"];
+const ph = `<svg viewBox="0 0 60 80" preserveAspectRatio="xMidYMid slice"><rect width="60" height="80" fill="#9fd3f5"/><ellipse cx="18" cy="22" rx="10" ry="5" fill="#fff"/><ellipse cx="40" cy="30" rx="8" ry="4" fill="#fff"/><path d="M0 58 Q20 44 36 56 T60 52 V80 H0Z" fill="#7cc36b"/><path d="M0 66 Q26 56 60 66 V80 H0Z" fill="#5aa94e"/></svg>`;
+$("grid").innerHTML = deco.map((d, i) => `<div class="ph" style="animation-delay:${i * 70}ms">${PHOTOS[i] ? `<img src="${PHOTOS[i]}" alt="Photo ${i + 1}">` : ph}<i aria-hidden="true">${d}</i></div>`).join("");
+
+// letter
+$("letter").innerHTML = LETTER.split(/\n\s*\n/).map(p => `<p>${p.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"})[c])}</p>`).join("");
+
+// song: embed only when opened so it doesn't load on the cover
+$("ytlink").href = `https://www.youtube.com/watch?v=${SONG}`;
+let loaded = false;
+function loadSong() {
+  if (loaded) return; loaded = true;
+  $("yt").innerHTML = `<iframe src="https://www.youtube.com/embed/${SONG}?rel=0" title="Panaginip by nicole" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+}
+}
+</script>
+</body>
+</html>
