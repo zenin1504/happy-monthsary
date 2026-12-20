@@ -49,6 +49,19 @@ button:focus-visible{outline:3px solid var(--pink);outline-offset:4px;border-rad
 .menu button:hover{transform:translateY(-6px) rotate(-2deg)}
 .menu svg{width:100%;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
 .menu b{font-weight:400;font-size:15px}
+/* bouquet */
+#bouquet{width:min(84vw,340px);height:auto;max-height:52vh;overflow:visible}
+#bouquet .stem{fill:none;stroke:#5e9e4f;stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:grow 1.2s ease-out forwards}
+#bouquet .leaf{fill:#78b866;transform-box:fill-box;transform-origin:left center;scale:0;animation:bloom .6s ease-out forwards}
+#bouquet .fl{cursor:pointer;outline:none}
+#bouquet .head{transform-box:fill-box;transform-origin:center;scale:0;animation:bloom .8s cubic-bezier(.3,1.6,.5,1) forwards}
+#bouquet .fl:hover .sway,#bouquet .fl:focus-visible .sway{animation:sway .8s ease-in-out}
+#bouquet .fl:focus-visible circle.ctr{stroke:#fff;stroke-width:3}
+.sway{transform-box:fill-box;transform-origin:bottom center}
+@keyframes grow{to{stroke-dashoffset:0}}
+@keyframes bloom{to{scale:1}}
+@keyframes sway{30%{rotate:-8deg}70%{rotate:6deg}}
+.fnote{min-height:3.2em;max-width:420px;margin:0;font-style:italic;font-size:16px;transition:opacity .3s}
 /* photos */
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,3vw,22px);width:min(92vw,520px)}
 .ph{position:relative;aspect-ratio:3/4;background:#fff;padding:6px 6px 18px;border-radius:4px;box-shadow:0 6px 16px rgba(0,0,0,.3);animation:pop .5s backwards}
@@ -95,7 +108,7 @@ main{z-index:1}
 #lb figure{margin:0;background:#fff;padding:10px 10px 0;border-radius:6px;max-width:min(90vw,480px);color:#5a1a24;text-align:center;animation:pop .3s}
 #lb img,#lb svg{display:block;width:100%;max-height:70vh;object-fit:contain}
 #lb figcaption{font:400 26px/1.6 "Great Vibes",cursive}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#bouquet .stem{stroke-dashoffset:0}#bouquet .leaf,#bouquet .head{scale:1}}
 </style>
 </head>
 <body>
@@ -167,10 +180,26 @@ main{z-index:1}
       </svg>
       <b>A song for you</b>
     </button>
+    <button data-go="s-photos">
+      <svg viewBox="0 0 120 130" aria-hidden="true">
+        <g transform="rotate(-10 50 70)"><rect x="18" y="30" width="56" height="68" rx="3" fill="#fff"/><rect x="24" y="36" width="44" height="44" fill="#9fd3f5"/><path d="M24 70 Q40 60 52 68 T68 66 V80 H24Z" fill="#7cc36b"/></g>
+        <g transform="rotate(8 70 70)"><rect x="46" y="34" width="56" height="68" rx="3" fill="#fff"/><rect x="52" y="40" width="44" height="44" fill="#ffc2d1"/><path d="M74 72c-8-6-11-10-11-14a5.5 5.5 0 0 1 11-1.5 5.5 5.5 0 0 1 11 1.5c0 4-3 8-11 14z" fill="var(--heart)"/></g>
+      </svg>
+      <b>Our memories</b>
+    </button>
   </div>
 </section>
 
 <section id="s-flowers">
+  <h2>Flowers for you</h2>
+  <p class="sub" id="ldr"></p>
+  <svg id="bouquet" viewBox="0 0 300 330" role="group" aria-label="A bouquet of flowers. Tap a flower."></svg>
+  <p class="fnote" id="fnote" role="status">Tap a flower</p>
+  <button class="back" data-go="s-menu" aria-label="Back">&larr;</button>
+</section>
+
+<section id="s-photos">
+  <h2>Our memories</h2>
   <div class="grid" id="grid"></div>
   <button class="back" data-go="s-menu" aria-label="Back">&larr;</button>
 </section>
@@ -202,6 +231,18 @@ const CODE = "1024";               // your monthsary date, as typed on the keypa
 const BACKGROUND = "";             // e.g. "photos/us.jpg"; empty = plain gradient
 const PHOTOS = [];                 // up to 9, e.g. ["photos/1.jpg", "photos/2.jpg"]; empty slots show placeholders
 const CAPTIONS = ["Our first date", "That rainy day", "Late-night food trip", "Beach day", "Your birthday", "Movie night", "Random Sunday", "Road trip", "Us, always"];
+const LDR_LINE = "I can't hand you flowers yet, so I grew you some.";
+const REASONS = [                  // one note per flower, shown when tapped
+  "You make the distance feel smaller every day.",
+  "Your good morning texts are my favourite alarm.",
+  "You stay up late just to talk to me.",
+  "Your laugh, even through a bad connection.",
+  "You never let me feel alone, miles away.",
+  "Every call with you ends too soon.",
+  "You make me want to be better.",
+  "One day we won't need screens. I'm counting down.",
+  "Because it's you. Always you."
+];
 const START_DATE = "2026-10-24";   // the day you got together (YYYY-MM-DD); "" hides the counter
 const SONG = "HoU1k2oW3W4";        // Panaginip - nicole (Official Music Video)
 const LETTER = `Sample letter. Replace it with your own words.
@@ -214,7 +255,45 @@ Happy monthsary, my love.`;
 // ============================
 
 const $ = id => document.getElementById(id);
-const show = id => { document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === id)); if (id === "s-song") loadSong(); };
+const show = id => { document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === id)); if (id === "s-song") loadSong(); if (id === "s-flowers") drawBouquet(); };
+
+// bouquet: stems grow, then flowers bloom; each flower holds a note
+$("ldr").textContent = LDR_LINE;
+const COLORS = ["#ff8fab", "#e05780", "#c9b3f2", "#ffb3c6", "#d7263d", "#f7c6e0", "#ff6b8b", "#b39ddb", "#ffd3dc"];
+const head = (k, c) => [
+  // daisy
+  Array.from({length: 10}, (_, j) => `<ellipse cx="0" cy="-12" rx="5.5" ry="12" fill="${j % 2 ? "#fff" : "#ffe3ea"}" transform="rotate(${j * 36})"/>`).join("") + `<circle class="ctr" r="7" fill="#f6c445"/>`,
+  // rose
+  `<circle r="17" fill="${c}"/><circle r="12" fill="${c}" opacity=".7" stroke="#0002"/><path d="M-6 0a6 6 0 1 1 6 6a3 3 0 1 1 -3-3" fill="none" stroke="#0003" stroke-width="2"/><circle class="ctr" r="3" fill="#0002"/>`,
+  // tulip
+  `<path d="M-14 0 Q-16 -20 -7 -26 L0 -15 L7 -26 Q16 -20 14 0 Q0 12 -14 0Z" fill="${c}"/><path d="M-5 2 Q0 -24 5 2Z" fill="#fff3"/><circle class="ctr" r="0"/>`
+][k];
+// head positions, back row first so front flowers overlap them (one per note, 9 max)
+const POS = [[100, 96], [150, 78], [200, 96], [66, 140], [122, 128], [178, 128], [234, 140], [108, 176], [192, 176]];
+const KIND = [2, 1, 2, 0, 1, 1, 0, 2, 2];
+function drawBouquet() {
+  const bx = 150, by = 290;
+  let stems = "", heads = "";
+  POS.slice(0, REASONS.length).forEach(([ex, ey], i) => {
+    const d = i * 0.12, side = ex < bx ? -1 : 1;
+    stems += `<path class="stem" pathLength="1" style="animation-delay:${d}s" d="M${bx} ${by} Q${bx + (ex - bx) * 0.2} ${by - (by - ey) * 0.5} ${ex} ${ey}"/>`;
+    stems += `<path class="leaf" style="animation-delay:${d + 0.6}s" d="M0 0 Q16 -10 32 0 Q16 10 0 0Z" transform="translate(${bx + (ex - bx) * 0.45} ${ey + 40}) rotate(${side < 0 ? 205 : -25})"/>`;
+    heads += `<g class="fl" tabindex="0" role="button" data-i="${i}" aria-label="Flower ${i + 1}"><g transform="translate(${ex} ${ey}) scale(1.45)"><g class="sway"><g class="head" style="animation-delay:${d + 1}s">${head(KIND[i], COLORS[i])}</g></g></g></g>`;
+  });
+  // baby's breath between the blooms
+  const dots = [[80, 112], [128, 100], [174, 100], [220, 112], [92, 160], [150, 150], [210, 160], [150, 196]];
+  heads = dots.map(([x, y], j) => `<g class="head" style="animation-delay:${1 + j * 0.08}s">${[[0, 0], [5, -4], [-4, -5], [3, 5]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="2.6" fill="#fff"/>`).join("")}</g>`).join("") + heads;
+  const wrap = `<path d="M92 248 L208 248 L178 326 L122 326Z" fill="#f3d6d0"/><path d="M92 248 L150 326 M208 248 L150 326" stroke="#e2b7ae" stroke-width="2"/><path d="M150 262 q-26 -18 -30 2 q4 16 30 -2 q26 -18 30 2 q-4 16 -30 -2Z" fill="var(--heart)"/><path d="M146 264 l-12 30 M154 264 l12 30" stroke="var(--heart)" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="263" r="6" fill="#a81d30"/>`;
+  $("bouquet").innerHTML = stems + heads + wrap;
+  $("fnote").textContent = "Tap a flower";
+}
+const pick = e => {
+  const f = e.target.closest?.(".fl"); if (!f) return;
+  $("fnote").style.opacity = 0;
+  setTimeout(() => { $("fnote").textContent = REASONS[f.dataset.i]; $("fnote").style.opacity = 1; }, 200);
+};
+$("bouquet").addEventListener("click", pick);
+$("bouquet").addEventListener("keydown", e => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), pick(e)));
 
 if (BACKGROUND) { $("bg").style.backgroundImage = `url("${BACKGROUND}")`; $("bg").classList.add("photo"); }
 
