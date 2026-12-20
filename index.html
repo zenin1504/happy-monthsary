@@ -50,7 +50,7 @@ button:focus-visible{outline:3px solid var(--pink);outline-offset:4px;border-rad
 .menu svg{width:100%;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
 .menu b{font-weight:400;font-size:15px}
 /* bouquet */
-#bouquet{width:min(84vw,340px);height:auto;max-height:52vh;overflow:visible}
+#bouquet{width:min(94vw,440px);height:auto;max-height:56vh;overflow:visible}
 #bouquet .stem{fill:none;stroke:#5e9e4f;stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:grow 1.2s ease-out forwards}
 #bouquet .leaf{fill:#78b866;transform-box:fill-box;transform-origin:left center;scale:0;animation:bloom .6s ease-out forwards}
 #bouquet .fl{cursor:pointer;outline:none}
@@ -171,7 +171,8 @@ main{z-index:1}
 <section id="s-flowers">
   <h2>Flowers for you</h2>
   <p class="sub" id="ldr"></p>
-  <svg id="bouquet" viewBox="0 0 300 330" role="group" aria-label="A bouquet of flowers. Tap a flower."></svg>
+  <svg id="bouquet" viewBox="0 0 360 380" role="group" aria-label="A bouquet of flowers. Tap a flower."></svg>
+  <p class="since" id="fcount"></p>
   <p class="fnote" id="fnote" role="status">Tap a flower</p>
   <button class="back" data-go="s-menu" aria-label="Back">&larr;</button>
 </section>
@@ -202,7 +203,7 @@ main{z-index:1}
 const CODE = "1024";               // your monthsary date, as typed on the keypad
 const BACKGROUND = "";             // e.g. "photos/us.jpg"; empty = plain gradient
 const LDR_LINE = "I can't hand you flowers yet, so I grew you some.";
-const REASONS = [                  // one note per flower, shown when tapped
+const REASONS = [                  // notes hidden in the flowers, shown when tapped (they repeat if there are more flowers)
   "You make the distance feel smaller every day.",
   "Your good morning texts are my favourite alarm.",
   "You stay up late just to talk to me.",
@@ -211,7 +212,38 @@ const REASONS = [                  // one note per flower, shown when tapped
   "Every call with you ends too soon.",
   "You make me want to be better.",
   "One day we won't need screens. I'm counting down.",
-  "Because it's you. Always you."
+  "Because it's you. Always you.",
+  "The way you say my name on calls.",
+  "You fall asleep on call and I still don't hang up.",
+  "You send me songs that sound like us.",
+  "You remember the tiny things I tell you.",
+  "Your voice fixes my worst days.",
+  "You're patient with me, even across time zones.",
+  "You make plans for us like it's already real.",
+  "You're my first thought every morning.",
+  "And my last one every night.",
+  "You're worth every mile.",
+  "You make waiting feel like hope.",
+  "Your 'ingat ka' means everything.",
+  "You cheer for me louder than anyone.",
+  "You make long days feel short.",
+  "Every notification, I hope it's you.",
+  "You love me on my messy days too.",
+  "You make me feel chosen.",
+  "Our late-night kwentuhan are my favourite.",
+  "I can't wait to hold your hand for real.",
+  "You're home, even from far away.",
+  "I'd choose you in every lifetime.",
+  "You're my favourite hello.",
+  "And my hardest goodbye.",
+  "You make my heart feel safe.",
+  "Your selfies are my wallpaper for a reason.",
+  "You turn screens into dates.",
+  "You make me believe in us.",
+  "You're cuter than every flower here.",
+  "One more day closer to you.",
+  "I love you more than all these flowers.",
+  "And I'll keep growing more, forever."
 ];
 const START_DATE = "2026-10-24";   // the day you got together (YYYY-MM-DD); "" hides the counter
 const SONG = "HoU1k2oW3W4";        // Panaginip - nicole (Official Music Video)
@@ -227,40 +259,62 @@ Happy monthsary, my love.`;
 const $ = id => document.getElementById(id);
 const show = id => { document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === id)); if (id === "s-song") loadSong(); if (id === "s-flowers") drawBouquet(); };
 
-// bouquet: stems grow, then flowers bloom; each flower holds a note
+// bouquet: a big dome of mixed flowers; stems grow, then everything blooms
 $("ldr").textContent = LDR_LINE;
-const COLORS = ["#ff8fab", "#e05780", "#c9b3f2", "#ffb3c6", "#d7263d", "#f7c6e0", "#ff6b8b", "#b39ddb", "#ffd3dc"];
+const COLORS = ["#ff8fab", "#e05780", "#c9b3f2", "#ffb3c6", "#d7263d", "#f7c6e0", "#ff6b8b", "#b39ddb", "#ffd3dc", "#ff9e7a", "#fff0f3"];
+const ring = (n, f) => Array.from({length: n}, (_, j) => f(j * 360 / n, j)).join("");
 const head = (k, c) => [
   // daisy
-  Array.from({length: 10}, (_, j) => `<ellipse cx="0" cy="-12" rx="5.5" ry="12" fill="${j % 2 ? "#fff" : "#ffe3ea"}" transform="rotate(${j * 36})"/>`).join("") + `<circle class="ctr" r="7" fill="#f6c445"/>`,
+  ring(12, (a, j) => `<ellipse cy="-11" rx="4.5" ry="11" fill="${j % 2 ? "#fff" : "#ffe3ea"}" transform="rotate(${a})"/>`) + `<circle class="ctr" r="6" fill="#f6c445"/>`,
   // rose
-  `<circle r="17" fill="${c}"/><circle r="12" fill="${c}" opacity=".7" stroke="#0002"/><path d="M-6 0a6 6 0 1 1 6 6a3 3 0 1 1 -3-3" fill="none" stroke="#0003" stroke-width="2"/><circle class="ctr" r="3" fill="#0002"/>`,
+  `<circle r="15" fill="${c}"/>` + ring(5, a => `<path d="M0 -14 Q11 -10 9 0" fill="none" stroke="#0002" stroke-width="2" transform="rotate(${a})"/>`) + `<circle r="8" fill="${c}" stroke="#0002"/><path d="M-4 0a4 4 0 1 1 4 4a2 2 0 1 1 -2-2" fill="none" stroke="#0003" stroke-width="1.6"/><circle class="ctr" r="0"/>`,
   // tulip
-  `<path d="M-14 0 Q-16 -20 -7 -26 L0 -15 L7 -26 Q16 -20 14 0 Q0 12 -14 0Z" fill="${c}"/><path d="M-5 2 Q0 -24 5 2Z" fill="#fff3"/><circle class="ctr" r="0"/>`
+  `<path d="M-12 0 Q-14 -18 -6 -23 L0 -13 L6 -23 Q14 -18 12 0 Q0 10 -12 0Z" fill="${c}"/><path d="M-4 2 Q0 -20 4 2Z" fill="#fff4"/><circle class="ctr" r="0"/>`,
+  // peony
+  ring(8, a => `<ellipse cy="-8" rx="9" ry="13" fill="${c}" stroke="#0001" transform="rotate(${a})"/>`) + ring(6, a => `<ellipse cy="-4" rx="5" ry="8" fill="#fff5" transform="rotate(${a + 30})"/>`) + `<circle class="ctr" r="3" fill="#f6c445"/>`,
+  // blossom
+  ring(5, a => `<circle cy="-8" r="7.5" fill="${c}" transform="rotate(${a})"/>`) + `<circle class="ctr" r="3.5" fill="#fff8"/>` + ring(5, a => `<circle cy="-4" r="1.2" fill="#f6c445" transform="rotate(${a + 36})"/>`),
+  // lavender
+  Array.from({length: 7}, (_, j) => `<ellipse cx="${j % 2 ? 3 : -3}" cy="${-j * 5}" rx="3.5" ry="4.5" fill="${j % 2 ? "#9b7fd4" : "#b39ddb"}"/>`).join("") + `<circle class="ctr" r="0"/>`,
+  // hydrangea
+  ring(7, (a, j) => `<g transform="rotate(${a}) translate(0 -9)">${ring(4, b => `<ellipse cy="-3" rx="2.6" ry="3.6" fill="${j % 2 ? c : "#fff"}" transform="rotate(${b})"/>`)}</g>`) + ring(4, b => `<ellipse cy="-3" rx="2.6" ry="3.6" fill="${c}" transform="rotate(${b})"/>`) + `<circle class="ctr" r="1.5" fill="#fff"/>`
 ][k];
-// head positions, back row first so front flowers overlap them (one per note, 9 max)
-const POS = [[100, 96], [150, 78], [200, 96], [66, 140], [122, 128], [178, 128], [234, 140], [108, 176], [192, 176]];
-const KIND = [2, 1, 2, 0, 1, 1, 0, 2, 2];
+// fixed seed, so the bouquet looks the same every time
+let seed = 1024;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const ROWS = [[6, 92, 78], [8, 128, 104], [9, 148, 130], [9, 150, 156], [8, 132, 182], [6, 100, 208], [4, 62, 232]]; // [flowers, half width, y]
+const FLOWERS = [];
+ROWS.forEach(([n, hw, y]) => { for (let j = 0; j < n; j++) FLOWERS.push([180 - hw + (2 * hw) * (j + 0.5) / n + (rnd() - 0.5) * 12, y + (rnd() - 0.5) * 12, rnd() * 7 | 0, COLORS[rnd() * COLORS.length | 0], 0.95 + rnd() * 0.3]); });
+const DOT_SEED = seed;
 function drawBouquet() {
-  const bx = 150, by = 290;
-  let stems = "", heads = "";
-  POS.slice(0, REASONS.length).forEach(([ex, ey], i) => {
-    const d = i * 0.12, side = ex < bx ? -1 : 1;
-    stems += `<path class="stem" pathLength="1" style="animation-delay:${d}s" d="M${bx} ${by} Q${bx + (ex - bx) * 0.2} ${by - (by - ey) * 0.5} ${ex} ${ey}"/>`;
-    stems += `<path class="leaf" style="animation-delay:${d + 0.6}s" d="M0 0 Q16 -10 32 0 Q16 10 0 0Z" transform="translate(${bx + (ex - bx) * 0.45} ${ey + 40}) rotate(${side < 0 ? 205 : -25})"/>`;
-    heads += `<g class="fl" tabindex="0" role="button" data-i="${i}" aria-label="Flower ${i + 1}"><g transform="translate(${ex} ${ey}) scale(1.45)"><g class="sway"><g class="head" style="animation-delay:${d + 1}s">${head(KIND[i], COLORS[i])}</g></g></g></g>`;
+  const bx = 180, by = 330;
+  let green = "", stems = "", heads = "", dots = "";
+  // ferns around the edge, behind everything
+  for (let j = 0; j < 12; j++) {
+    const a = -1.25 + j * 2.5 / 11, x = bx + Math.sin(a) * 175, y = 245 - Math.cos(a) * 170;
+    green += `<path class="leaf" style="animation-delay:${0.5 + j * 0.05}s" d="M0 0 Q22 -12 46 0 Q22 12 0 0Z" transform="translate(${x} ${y}) rotate(${a * 57.3 - 90 + 180})"/>`;
+  }
+  FLOWERS.forEach(([ex, ey, k, c, sc], i) => {
+    const d = i * 0.04;
+    stems += `<path class="stem" pathLength="1" style="animation-delay:${d}s" d="M${bx} ${by} Q${bx + (ex - bx) * 0.15} ${by - (by - ey) * 0.5} ${ex} ${ey}"/>`;
+    heads += `<g class="fl" tabindex="0" role="button" data-i="${i}" aria-label="Flower ${i + 1}"><g transform="translate(${ex.toFixed(1)} ${ey.toFixed(1)}) scale(${sc.toFixed(2)})"><g class="sway"><g class="head" style="animation-delay:${(d + 0.9).toFixed(2)}s">${head(k, c)}</g></g></g></g>`;
   });
-  // baby's breath between the blooms
-  const dots = [[80, 112], [128, 100], [174, 100], [220, 112], [92, 160], [150, 150], [210, 160], [150, 196]];
-  heads = dots.map(([x, y], j) => `<g class="head" style="animation-delay:${1 + j * 0.08}s">${[[0, 0], [5, -4], [-4, -5], [3, 5]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="2.6" fill="#fff"/>`).join("")}</g>`).join("") + heads;
-  const wrap = `<path d="M92 248 L208 248 L178 326 L122 326Z" fill="#f3d6d0"/><path d="M92 248 L150 326 M208 248 L150 326" stroke="#e2b7ae" stroke-width="2"/><path d="M150 262 q-26 -18 -30 2 q4 16 30 -2 q26 -18 30 2 q-4 16 -30 -2Z" fill="var(--heart)"/><path d="M146 264 l-12 30 M154 264 l12 30" stroke="var(--heart)" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="263" r="6" fill="#a81d30"/>`;
-  $("bouquet").innerHTML = stems + heads + wrap;
+  // baby's breath sprinkled over the top, same spots every time
+  seed = DOT_SEED;
+  for (let j = 0; j < 26; j++) {
+    const x = 50 + rnd() * 260, y = 60 + rnd() * 170;
+    dots += `<g class="head" style="animation-delay:${(2 + j * 0.03).toFixed(2)}s">${[[0, 0], [4, -3], [-3, -4], [2, 4]].map(([a, b]) => `<circle cx="${(x + a).toFixed(1)}" cy="${(y + b).toFixed(1)}" r="2" fill="#fff"/>`).join("")}</g>`;
+  }
+  const wrap = `<path d="M96 268 L264 268 L222 376 L138 376Z" fill="#f3d6d0"/><path d="M80 262 L140 268 L180 376Z M280 262 L220 268 L180 376Z" fill="#ead0ff" opacity=".85"/><path d="M96 268 L180 376 M264 268 L180 376" stroke="#e2b7ae" stroke-width="2"/><path d="M180 290 q-34 -24 -40 3 q5 21 40 -3 q34 -24 40 3 q-5 21 -40 -3Z" fill="var(--heart)"/><path d="M175 293 l-16 38 M185 293 l16 38" stroke="var(--heart)" stroke-width="6" stroke-linecap="round"/><circle cx="180" cy="291" r="8" fill="#a81d30"/>`;
+  $("bouquet").innerHTML = green + stems + heads + dots + wrap;
+  $("fcount").textContent = `${FLOWERS.length} flowers, one for every reason I love you`;
   $("fnote").textContent = "Tap a flower";
 }
 const pick = e => {
   const f = e.target.closest?.(".fl"); if (!f) return;
+  burst(f, 10);
   $("fnote").style.opacity = 0;
-  setTimeout(() => { $("fnote").textContent = REASONS[f.dataset.i]; $("fnote").style.opacity = 1; }, 200);
+  setTimeout(() => { $("fnote").textContent = REASONS[f.dataset.i % REASONS.length]; $("fnote").style.opacity = 1; }, 200);
 };
 $("bouquet").addEventListener("click", pick);
 $("bouquet").addEventListener("keydown", e => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), pick(e)));
@@ -316,14 +370,15 @@ function floatHeart() {
   s.onanimationend = () => s.remove();
   $("fx").append(s);
 }
-if (!reduce) setInterval(floatHeart, 700);
-function burst() {
+// petals fall faster while the bouquet is open
+if (!reduce) setInterval(() => { floatHeart(); if ($("s-flowers").classList.contains("on")) floatHeart(); }, 600);
+function burst(el = $("pad"), n = 24) {
   if (reduce) return;
-  const r = $("pad").getBoundingClientRect();
-  for (let i = 0; i < 24; i++) {
-    const s = document.createElement("span"), a = Math.random() * 6.28, dist = 80 + Math.random() * 160;
+  const r = el.getBoundingClientRect();
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement("span"), a = Math.random() * 6.28, dist = (n < 24 ? 25 : 80) + Math.random() * (n < 24 ? 60 : 160);
     s.className = "b"; s.textContent = "❤";
-    s.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;font-size:${14 + Math.random() * 16}px;--x:${Math.cos(a) * dist}px;--y:${Math.sin(a) * dist}px`;
+    s.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;font-size:${(n < 24 ? 9 : 14) + Math.random() * 16}px;--x:${Math.cos(a) * dist}px;--y:${Math.sin(a) * dist}px`;
     s.onanimationend = () => s.remove();
     $("fx").append(s);
   }
