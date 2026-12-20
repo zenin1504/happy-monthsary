@@ -50,6 +50,9 @@ button:focus-visible{outline:3px solid var(--pink);outline-offset:4px;border-rad
 .menu svg{width:100%;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
 .menu b{font-weight:400;font-size:15px}
 /* bouquet */
+#s-flowers{overflow-y:auto;padding-bottom:16px;scrollbar-width:none}
+#s-flowers>*{flex:none}
+.mem{margin-top:24px}
 #bouquet{width:min(84vw,340px);height:auto;max-height:52vh;overflow:visible}
 #bouquet .stem{fill:none;stroke:#5e9e4f;stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:grow 1.2s ease-out forwards}
 #bouquet .leaf{fill:#78b866;transform-box:fill-box;transform-origin:left center;scale:0;animation:bloom .6s ease-out forwards}
@@ -180,13 +183,6 @@ main{z-index:1}
       </svg>
       <b>A song for you</b>
     </button>
-    <button data-go="s-photos">
-      <svg viewBox="0 0 120 130" aria-hidden="true">
-        <g transform="rotate(-10 50 70)"><rect x="18" y="30" width="56" height="68" rx="3" fill="#fff"/><rect x="24" y="36" width="44" height="44" fill="#9fd3f5"/><path d="M24 70 Q40 60 52 68 T68 66 V80 H24Z" fill="#7cc36b"/></g>
-        <g transform="rotate(8 70 70)"><rect x="46" y="34" width="56" height="68" rx="3" fill="#fff"/><rect x="52" y="40" width="44" height="44" fill="#ffc2d1"/><path d="M74 72c-8-6-11-10-11-14a5.5 5.5 0 0 1 11-1.5 5.5 5.5 0 0 1 11 1.5c0 4-3 8-11 14z" fill="var(--heart)"/></g>
-      </svg>
-      <b>Our memories</b>
-    </button>
   </div>
 </section>
 
@@ -195,11 +191,8 @@ main{z-index:1}
   <p class="sub" id="ldr"></p>
   <svg id="bouquet" viewBox="0 0 300 330" role="group" aria-label="A bouquet of flowers. Tap a flower."></svg>
   <p class="fnote" id="fnote" role="status">Tap a flower</p>
-  <button class="back" data-go="s-menu" aria-label="Back">&larr;</button>
-</section>
-
-<section id="s-photos">
-  <h2>Our memories</h2>
+  <span class="hint">Scroll down for our memories &darr;</span>
+  <h2 class="mem">Our memories</h2>
   <div class="grid" id="grid"></div>
   <button class="back" data-go="s-menu" aria-label="Back">&larr;</button>
 </section>
@@ -286,6 +279,7 @@ function drawBouquet() {
   const wrap = `<path d="M92 248 L208 248 L178 326 L122 326Z" fill="#f3d6d0"/><path d="M92 248 L150 326 M208 248 L150 326" stroke="#e2b7ae" stroke-width="2"/><path d="M150 262 q-26 -18 -30 2 q4 16 30 -2 q26 -18 30 2 q-4 16 -30 -2Z" fill="var(--heart)"/><path d="M146 264 l-12 30 M154 264 l12 30" stroke="var(--heart)" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="263" r="6" fill="#a81d30"/>`;
   $("bouquet").innerHTML = stems + heads + wrap;
   $("fnote").textContent = "Tap a flower";
+  $("s-flowers").scrollTop = 0;
 }
 const pick = e => {
   const f = e.target.closest?.(".fl"); if (!f) return;
